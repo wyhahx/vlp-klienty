@@ -1,0 +1,1346 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLP · Поиск клиентов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;
+  --panel:#12151d;
+  --panel2:#171b25;
+  --line:rgba(255,255,255,.08);
+  --ink:#eef1f6;
+  --mute:#8a93a3;
+  --accent:#4d7cfe;
+  --accent2:#22d3ee;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --bad:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ==== шапка ==== */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(11,13,18,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.hd{
+  max-width:1500px;margin:0 auto;
+  padding:14px 20px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.logo{
+  font-weight:800;font-size:16px;letter-spacing:.16em;
+  display:flex;align-items:center;gap:8px;
+}
+.logo i{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--accent2);display:block;
+  box-shadow:0 0 12px var(--accent2);
+}
+.logo span{
+  font-size:10px;letter-spacing:.2em;color:var(--mute);font-weight:500;
+  padding-left:8px;border-left:1px solid var(--line);
+}
+.stats{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.stat{text-align:right}
+.stat b{display:block;font-size:17px;font-weight:700;line-height:1.1}
+.stat small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:700px){.stats{width:100%;margin-left:0;justify-content:space-between}.stat{text-align:left}}
+
+/* ==== раскладка ==== */
+.wrap{
+  max-width:1500px;margin:0 auto;padding:20px;
+  display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;
+}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+
+/* ==== панель поиска ==== */
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:18px;
+  position:sticky;top:76px;
+}
+@media(max-width:980px){.panel{position:static}}
+.panel h3{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--mute);font-weight:600;margin-bottom:14px;
+}
+.field{margin-bottom:14px}
+.field label{
+  display:block;font-size:11px;color:var(--mute);
+  margin-bottom:6px;letter-spacing:.04em;
+}
+.field input,.field select{
+  width:100%;padding:11px 13px;
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;color:var(--ink);font-size:13.5px;
+  outline:none;transition:border-color .2s;
+}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select{cursor:pointer}
+.field .chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#b6bdc9;cursor:pointer;letter-spacing:0}
+.field .chk input{width:15px;height:15px;accent-color:#4d7cfe;cursor:pointer;flex:none;margin:0}
+
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;max-height:220px;overflow-y:auto;padding-right:4px}
+.chips::-webkit-scrollbar{width:4px}
+.chips::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+.chip{
+  font-size:11px;padding:7px 10px;border-radius:100px;text-align:center;
+  border:1px solid var(--line);color:var(--mute);
+  transition:all .2s;
+}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.search-btns{display:grid;gap:8px}
+.sbtn{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);
+  font-size:13px;font-weight:500;
+  transition:all .2s;text-align:left;
+}
+.sbtn:hover{border-color:var(--accent);background:rgba(77,124,254,.1)}
+.sbtn .ic{
+  width:22px;height:22px;border-radius:6px;
+  display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;
+}
+.ic-2g{background:#2ecc71;color:#052}
+.ic-ya{background:#fc3f1d;color:#fff}
+.ic-vk{background:#0077ff;color:#fff}
+.ic-av{background:#00aaff;color:#fff}
+.ic-g{background:#4285f4;color:#fff}
+.sbtn small{display:block;font-size:10.5px;color:var(--mute);font-weight:400;margin-top:2px}
+
+.divider{height:1px;background:var(--line);margin:18px 0}
+
+.bulk-btn{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:13px 14px;border-radius:11px;margin-bottom:8px;
+  border:1px solid rgba(77,124,254,.35);
+  background:linear-gradient(135deg,rgba(77,124,254,.16),rgba(34,211,238,.06));
+  text-align:left;font-size:13px;font-weight:600;
+  transition:all .2s;
+}
+.bulk-btn:hover{border-color:var(--accent);transform:translateY(-1px);background:linear-gradient(135deg,rgba(77,124,254,.26),rgba(34,211,238,.1))}
+.bulk-btn .bi{
+  width:26px;height:26px;border-radius:7px;flex:none;
+  background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:14px;
+}
+.bulk-btn small{display:block;font-size:10.5px;color:var(--mute);font-weight:400;margin-top:2px}
+
+/* модалка разбора списка */
+.mbox.wide{width:min(900px,100%)}
+.paste-area{
+  width:100%;min-height:180px;padding:14px;
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);font-size:12.5px;
+  font-family:'JetBrains Mono',monospace;line-height:1.6;
+  resize:vertical;outline:none;
+}
+.paste-area:focus{border-color:var(--accent)}
+.parsed-head{
+  display:flex;align-items:center;gap:12px;margin:16px 0 10px;
+  font-size:12px;color:var(--mute);flex-wrap:wrap;
+}
+.parsed-head b{color:var(--accent2);font-family:'JetBrains Mono',monospace}
+.parsed-list{
+  max-height:260px;overflow-y:auto;
+  border:1px solid var(--line);border-radius:12px;
+}
+.prow{
+  display:grid;grid-template-columns:26px 1fr 150px 74px;
+  gap:10px;align-items:center;
+  padding:9px 12px;border-bottom:1px solid var(--line);
+  font-size:12.5px;
+}
+.prow:last-child{border-bottom:0}
+.prow input[type=checkbox]{width:15px;height:15px;accent-color:#4d7cfe;cursor:pointer}
+.prow .pn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pp{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#8fa4c8}
+.prow .ps{font-size:10.5px;text-align:center;padding:3px 7px;border-radius:100px}
+.ps.yes{background:rgba(239,68,68,.14);color:var(--bad)}
+.ps.no{background:rgba(34,197,94,.14);color:var(--ok)}
+.ps.unk{background:rgba(245,158,11,.14);color:var(--warn)}
+
+
+/* ==== таблица ==== */
+.table-wrap{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;
+}
+.tbar{
+  padding:14px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.tbar h2{font-size:14px;font-weight:600;letter-spacing:.02em}
+.tbar .cnt{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  padding:3px 8px;border-radius:100px;
+  background:rgba(77,124,254,.15);color:var(--accent);
+}
+.tbar-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mini{
+  font-size:11.5px;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line);color:var(--mute);
+  transition:all .2s;
+}
+.mini:hover{color:var(--ink);border-color:rgba(255,255,255,.2)}
+.mini.danger:hover{color:var(--bad);border-color:var(--bad)}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead th{
+  text-align:left;padding:11px 14px;
+  font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mute);font-weight:600;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);position:sticky;top:0;
+}
+tbody td{
+  padding:13px 14px;border-bottom:1px solid var(--line);
+  font-size:13px;vertical-align:middle;
+}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody tr.done{opacity:.45}
+.name{font-weight:500}
+.name small{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:2px}
+.phone{font-family:'JetBrains Mono',monospace;font-size:12.5px;white-space:nowrap}
+.phone a:hover{color:var(--accent2)}
+.site-yes{color:var(--bad);font-size:12px;font-weight:500}
+.site-no{color:var(--ok);font-size:12px;font-weight:500}
+.site-unk{color:var(--warn);font-size:12px;font-weight:500}
+
+.st{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;padding:5px 10px;border-radius:100px;
+  border:1px solid var(--line);cursor:pointer;
+  transition:all .18s;white-space:nowrap;
+}
+.st:hover{border-color:rgba(255,255,255,.25)}
+.st.new{color:var(--mute)}
+.st.call{color:var(--accent);border-color:rgba(77,124,254,.4);background:rgba(77,124,254,.1)}
+.st.no{color:var(--bad);border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
+.st.yes{color:var(--ok);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+.st.wait{color:var(--warn);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+
+.row-actions{display:flex;gap:6px}
+.ibtn{
+  width:28px;height:28px;border-radius:7px;
+  border:1px solid var(--line);
+  display:grid;place-items:center;font-size:12px;
+  color:var(--mute);transition:all .18s;
+}
+.ibtn:hover{color:var(--ink);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05)}
+.ibtn.del:hover{color:var(--bad);border-color:var(--bad)}
+
+.empty{
+  padding:60px 20px;text-align:center;color:var(--mute);
+}
+.empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}
+.empty p{font-size:13px;line-height:1.6;max-width:40ch;margin:0 auto}
+
+/* ==== модалка добавить ==== */
+.modal{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(5,7,10,.8);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal.on{display:flex}
+.mbox{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:24px;
+  width:min(560px,100%);max-height:90vh;overflow-y:auto;
+}
+.mbox h3{font-size:16px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.mfoot{display:flex;gap:10px;margin-top:20px}
+.mbtn{
+  flex:1;padding:13px;border-radius:10px;font-size:13.5px;font-weight:600;
+  transition:all .2s;
+}
+.mbtn.primary{background:var(--accent);color:#fff}
+.mbtn.primary:hover{background:#5d89ff}
+.mbtn.ghost{border:1px solid var(--line);color:var(--mute)}
+.mbtn.ghost:hover{color:var(--ink)}
+
+/* ==== тост ==== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
+  background:var(--panel2);border:1px solid var(--line);
+  padding:12px 20px;border-radius:12px;font-size:13px;
+  opacity:0;pointer-events:none;transition:all .3s;z-index:200;
+  box-shadow:0 20px 40px -20px rgba(0,0,0,.9);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo"><i></i>VLP<span>поиск клиентов</span></div>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><small>всего</small></div>
+      <div class="stat"><b id="sNoSite">0</b><small>без сайта</small></div>
+      <div class="stat"><b id="sCalled">0</b><small>звонил</small></div>
+      <div class="stat"><b id="sYes">0</b><small>заинтересован</small></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ======== ЛЕВАЯ ПАНЕЛЬ ======== -->
+  <aside class="panel">
+    <h3>Что ищем</h3>
+
+    <div class="field">
+      <label>Ниша</label>
+      <input id="qNiche" list="niches" placeholder="клининг, кафе, детские…" value="клининг">
+      <datalist id="niches">
+        <option value="натяжные потолки">
+        <option value="клининг">
+        <option value="кафе">
+        <option value="ресторан">
+        <option value="кофейня">
+        <option value="бар">
+        <option value="барбершоп">
+        <option value="маникюр">
+        <option value="педикюр">
+        <option value="брови">
+        <option value="ресницы">
+        <option value="парикмахерская">
+        <option value="салон красоты">
+        <option value="массаж">
+        <option value="косметология">
+        <option value="тату">
+        <option value="цветы">
+        <option value="торты">
+        <option value="кондитерская">
+        <option value="пиццерия">
+        <option value="суши">
+        <option value="шашлык">
+        <option value="детские центры">
+        <option value="аниматоры">
+        <option value="частный детсад">
+        <option value="репетиторы">
+        <option value="языковая школа">
+        <option value="автошкола">
+        <option value="шиномонтаж">
+        <option value="автосервис">
+        <option value="детейлинг">
+        <option value="автомойка">
+        <option value="мебель">
+        <option value="ателье">
+        <option value="швейный">
+        <option value="обувь">
+        <option value="стритвир">
+        <option value="шоурум">
+        <option value="ювелир">
+        <option value="оптика">
+        <option value="зоомагазин">
+        <option value="ветеринария">
+        <option value="стоматология">
+        <option value="медцентр">
+        <option value="спортзал">
+        <option value="фитнес">
+        <option value="йога">
+        <option value="танцы">
+        <option value="бассейн">
+        <option value="квесты">
+        <option value="тир">
+        <option value="фотостудия">
+        <option value="видеосъёмка">
+        <option value="типография">
+        <option value="ремонт квартир">
+        <option value="сантехника">
+        <option value="электрики">
+        <option value="окна">
+        <option value="двери">
+        <option value="натяжные">
+        <option value="жалюзи">
+        <option value="баня">
+        <option value="сауна">
+        <option value="хостел">
+        <option value="гостиница">
+        <option value="кейтеринг">
+        <option value="фудтрак">
+        <option value="кофе с собой">
+        <option value="пекарня">
+        <option value="мясная">
+        <option value="фермерский">
+        <option value="рыба">
+        <option value="вино">
+        <option value="пивоварня">
+        <option value="магазин разливного">
+        <option value="канцелярия">
+        <option value="детские товары">
+        <option value="книги">
+        <option value="ремонт телефонов">
+        <option value="ремонт ноутбуков">
+        <option value="компьютерный">
+        <option value="химчистка">
+        <option value="прачечная">
+        <option value="грузчики">
+        <option value="переезды">
+        <option value="мебель на заказ">
+        <option value="кухни">
+        <option value="потолки">
+        <option value="камины">
+        <option value="шторы">
+        <option value="карнизы">
+        <option value="торты на заказ">
+        <option value="мясная лавка">
+        <option value="овощи">
+        <option value="автоэлектрик">
+      </datalist>
+    </div>
+
+    <div class="field">
+      <label>Город</label>
+      <input id="qCity" value="Красноярск">
+    </div>
+
+    <div class="chips" id="quick">
+      <button class="chip" data-n="клининг">клининг</button>
+      <button class="chip" data-n="цветы">цветы</button>
+      <button class="chip" data-n="детские">детские</button>
+      <button class="chip" data-n="кафе">кафе</button>
+      <button class="chip" data-n="потолки">потолки</button>
+      <button class="chip" data-n="барбершоп">барбершоп</button>
+      <button class="chip" data-n="маникюр">маникюр</button>
+      <button class="chip" data-n="торты">торты</button>
+      <button class="chip" data-n="ателье">ателье</button>
+      <button class="chip" data-n="мебель">мебель</button>
+      <button class="chip" data-n="шиномонтаж">шиномонтаж</button>
+      <button class="chip" data-n="автосервис">автосервис</button>
+      <button class="chip" data-n="стоматология">стоматология</button>
+      <button class="chip" data-n="фотостудия">фотостудия</button>
+      <button class="chip" data-n="ремонт квартир">ремонт квартир</button>
+      <button class="chip" data-n="зоомагазин">зоомагазин</button>
+    </div>
+
+    <h3>Где искать</h3>
+    <div class="search-btns">
+      <button class="sbtn" data-src="2gis">
+        <span class="ic ic-2g">2Г</span>
+        <span>2ГИС без сайта<small>самый точный фильтр</small></span>
+      </button>
+      <button class="sbtn" data-src="yandex">
+        <span class="ic ic-ya">Я</span>
+        <span>Яндекс.Карты<small>второй источник</small></span>
+      </button>
+      <button class="sbtn" data-src="vk">
+        <span class="ic ic-vk">VK</span>
+        <span>ВКонтакте<small>сообщества бизнеса</small></span>
+      </button>
+      <button class="sbtn" data-src="avito">
+        <span class="ic ic-av">A</span>
+        <span>Авито<small>услуги от частников</small></span>
+      </button>
+      <button class="sbtn" data-src="google">
+        <span class="ic ic-g">G</span>
+        <span>Проверить «есть ли сайт»<small>по названию из таблицы</small></span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="bulk-btn" id="btn2gis" style="border-color:rgba(34,197,94,.45);background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(34,211,238,.06))">
+      <span class="bi" style="background:#22c55e">2Г</span>
+      <span>Собрать из 2ГИС<small>телефоны + проверка сайтов</small></span>
+    </button>
+    <button class="bulk-btn" id="btnCollectAll">
+      <span class="bi">⚡</span>
+      <span>Собрать со всех источников<small>откроет 5 вкладок по этой нише</small></span>
+    </button>
+    <button class="bulk-btn" id="btnPaste">
+      <span class="bi">≡</span>
+      <span>Вставить список<small>разберу названия и телефоны</small></span>
+    </button>
+    <button class="sbtn" id="addManual" style="justify-content:center;margin-top:8px">
+      <span>+ Добавить вручную</span>
+    </button>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Фильтр по статусу</label>
+      <select id="fStatus">
+        <option value="">все</option>
+        <option value="new">новые</option>
+        <option value="call">звонить</option>
+        <option value="wait">ждут ответа</option>
+        <option value="yes">заинтересованы</option>
+        <option value="no">отказ</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Только без сайта</label>
+      <select id="fSite">
+        <option value="">все</option>
+        <option value="no">только без сайта</option>
+        <option value="yes">только с сайтом</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label class="chk"><input type="checkbox" id="onlyNiche" checked> Показывать только эту нишу</label>
+    </div>
+  </aside>
+
+  <!-- ======== ТАБЛИЦА ======== -->
+  <section class="table-wrap">
+    <div class="tbar">
+      <h2>Клиенты</h2>
+      <span class="cnt" id="rowCount">0</span>
+      <div class="tbar-actions">
+        <button class="mini" id="btnExport">Экспорт CSV</button>
+        <button class="mini danger" id="btnClear">Очистить всё</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34%">Название</th>
+            <th style="width:16%">Телефон</th>
+            <th style="width:11%">Сайт</th>
+            <th style="width:16%">Статус</th>
+            <th style="width:15%">Заметка</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="empty">
+      <b>Пока пусто</b>
+      <p>Выбери нишу слева, нажми «2ГИС без сайта» — откроется готовый поиск. Найденных добавляй кнопкой «+ Добавить вручную», или вставляй сразу списком через CSV.</p>
+    </div>
+  </section>
+</div>
+
+<!-- модалка -->
+<div class="modal" id="modal">
+  <div class="mbox">
+    <h3 id="mTitle">Добавить клиента</h3>
+    <div class="grid2">
+      <div class="field"><label>Название</label><input id="fName" placeholder="Чистый дом"></div>
+      <div class="field"><label>Телефон</label><input id="fPhone" placeholder="+7 391 ..."></div>
+      <div class="field"><label>Сайт есть?</label>
+        <select id="fSiteVal">
+          <option value="no">нет</option>
+          <option value="yes">есть</option>
+          <option value="unk">не проверял</option>
+        </select>
+      </div>
+      <div class="field"><label>ВК</label><input id="fVk" placeholder="vk.com/..."></div>
+    </div>
+    <div class="field"><label>Заметка</label><input id="fNote" placeholder="чек, ниша, что говорил"></div>
+    <div class="mfoot">
+      <button class="mbtn ghost" id="mCancel">Отмена</button>
+      <button class="mbtn primary" id="mSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pasteModal">
+  <div class="mbox wide">
+    <h3>Разобрать список</h3>
+    <p style="font-size:12.5px;color:var(--mute);margin:-8px 0 14px;line-height:1.6">
+      Вставь текст из 2ГИС, Яндекса или заметок. Найду телефоны, названия, сайты и ВК. Проверь галочками перед добавлением.
+    </p>
+    <textarea class="paste-area" id="pasteArea" placeholder="Чистый дом +7 391 200-11-22 ул. Мира, 1
+Клинингcity 8 (391) 200-33-44 vk.com/clean_city
+Мойка-Сервис +7 913 555-66-77 сайт: moyka.ru
+..."></textarea>
+
+    <div class="parsed-head" id="parsedHead" style="display:none">
+      <span>Распознано: <b id="pCount">0</b></span>
+      <span style="color:var(--mute)">·</span>
+      <button class="mini" id="pAll">Выбрать все</button>
+      <button class="mini" id="pNone">Снять все</button>
+    </div>
+    <div class="parsed-list" id="parsedList" style="display:none"></div>
+
+    <div class="mfoot">
+      <button class="mbtn ghost" id="pCancel">Отмена</button>
+      <button class="mbtn primary" id="pParse">Разобрать</button>
+      <button class="mbtn primary" id="pAdd" style="display:none">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="g2Modal">
+  <div class="mbox">
+    <h3>Сбор из 2ГИС</h3>
+    <p style="font-size:12.5px;color:var(--mute);margin:-8px 0 16px;line-height:1.6">
+      Откроется 2ГИС с фильтром «без сайта». Дальше нажми установленную закладку «VLP Сбор» — она сама откроет каждую карточку, вытащит телефон и сайт, скопирует готовый список. Потом вставь его в «Вставить список».
+    </p>
+    <div style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.7;color:#a8b2c2">
+      <b style="color:var(--ink)">Один раз настроить (2 минуты):</b><br>
+      1. Ниже нажми «Скопировать закладку»<br>
+      2. В браузере открой меню закладок (Ctrl+Shift+B)<br>
+      3. Правой кнопкой → «Добавить страницу» → в поле адреса вставь<br><br>
+      <b style="color:var(--ink)">Каждый раз:</b><br>
+      1. Открой 2ГИС по нише<br>
+      2. Нажми закладку «VLP Сбор»<br>
+      3. Через 5–10 секунд список в буфере<br>
+      4. В приложении → «Вставить список» → готово
+    </div>
+    <div style="margin-top:14px">
+      <label style="display:block;font-size:11px;color:var(--mute);margin-bottom:6px;letter-spacing:.04em">Ссылка на 2ГИС по твоей нише</label>
+      <div style="display:flex;gap:8px">
+        <input id="g2Link" readonly style="flex:1;padding:11px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:#8fa4c8;font-size:11.5px;font-family:'JetBrains Mono',monospace;outline:none">
+        <button class="mbtn ghost" id="copyLink" style="flex:0 0 auto;padding:11px 16px;font-size:12.5px">Скопировать</button>
+      </div>
+      <p style="font-size:11px;color:#5d6572;margin-top:6px;line-height:1.5">Если окно блокируется — скопируй ссылку и открой её в новой вкладке сам.</p>
+    </div>
+
+    <div style="display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap">
+      <button class="mbtn primary" id="copyBook" style="flex:1">Скопировать закладку</button>
+      <button class="mbtn ghost" id="showBook" style="flex:0 0 auto;padding:13px 16px">показать код</button>
+    </div>
+    <textarea id="bookCode" readonly style="display:none;width:100%;height:90px;margin-top:10px;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:#8fa4c8;font-family:'JetBrains Mono',monospace;font-size:10.5px;resize:none"></textarea>
+
+    <div class="mfoot">
+      <button class="mbtn ghost" id="g2Cancel">Закрыть</button>
+      <a class="mbtn primary" id="g2Go" href="#" target="_blank" rel="noopener" style="text-align:center;display:flex;align-items:center;justify-content:center">Открыть 2ГИС</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'vlp_leads_v2';
+var leads = [];
+var editIdx = -1;
+
+/* ---------- хранилище ---------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw) leads = JSON.parse(raw);
+  }catch(e){ leads = []; }
+  if(!Array.isArray(leads)) leads = [];
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(leads)); }catch(e){}
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- утилиты ---------- */
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+
+var STATUS = {
+  new:  {t:'новый',       cls:'new'},
+  call: {t:'звонить',     cls:'call'},
+  wait: {t:'ждут ответа', cls:'wait'},
+  yes:  {t:'заинтересован', cls:'yes'},
+  no:   {t:'отказ',       cls:'no'}
+};
+var ORDER = ['new','call','wait','yes','no'];
+
+/* ---------- рендер ---------- */
+function render(){
+  var body = document.getElementById('tbody');
+  var fSt = document.getElementById('fStatus').value;
+  var fSite = document.getElementById('fSite').value;
+  var fNiche = (document.getElementById('qNiche').value || '').trim().toLowerCase();
+  var onlyNiche = document.getElementById('onlyNiche').checked;
+
+  var list = leads.filter(function(l){
+    if(fSt && l.status !== fSt) return false;
+    if(fSite && l.site !== fSite) return false;
+    if(onlyNiche && fNiche){
+      if(String(l.niche || '').trim().toLowerCase() !== fNiche) return false;
+    }
+    return true;
+  });
+
+  body.innerHTML = list.map(function(l){
+    var idx = leads.indexOf(l);
+    var s = STATUS[l.status] || STATUS.new;
+    var siteCls = l.site === 'yes' ? 'site-yes' : (l.site === 'no' ? 'site-no' : 'site-unk');
+    var siteTxt = l.site === 'yes' ? 'есть' : (l.site === 'no' ? 'нет' : '?');
+    var tel = l.phone ? 'tel:' + String(l.phone).replace(/[^\d+]/g,'') : '';
+    return '<tr data-i="' + idx + '" class="' + (l.status === 'no' ? 'done' : '') + '">' +
+      '<td class="name">' + esc(l.name) + (l.niche ? '<small>' + esc(l.niche) + '</small>' : '') + '</td>' +
+      '<td class="phone">' + (tel ? '<a href="' + tel + '">' + esc(l.phone) + '</a>' : '<span style="color:#5d6572">—</span>') + '</td>' +
+      '<td><span class="' + siteCls + '">' + siteTxt + '</span></td>' +
+      '<td><button class="st ' + s.cls + '" data-act="cycle" data-i="' + idx + '">' + s.t + '</button></td>' +
+      '<td style="color:#8a93a3;font-size:12px">' + (esc(l.note) || '<span style="color:#3d4450">—</span>') + '</td>' +
+      '<td><div class="row-actions">' +
+        '<button class="ibtn" data-act="check" data-i="' + idx + '" title="Проверить сайт в Яндексе">?</button>' +
+        '<button class="ibtn" data-act="edit" data-i="' + idx + '" title="Изменить">✎</button>' +
+        '<button class="ibtn del" data-act="del" data-i="' + idx + '" title="Удалить">×</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+
+  document.getElementById('rowCount').textContent = list.length;
+  document.getElementById('empty').style.display = leads.length ? 'none' : 'block';
+
+  document.getElementById('sTotal').textContent = leads.length;
+  document.getElementById('sNoSite').textContent = leads.filter(function(l){ return l.site === 'no'; }).length;
+  document.getElementById('sCalled').textContent = leads.filter(function(l){ return l.status !== 'new'; }).length;
+  document.getElementById('sYes').textContent = leads.filter(function(l){ return l.status === 'yes'; }).length;
+}
+
+/* ---------- поиск по источникам ---------- */
+function openSearch(src){
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim();
+  if(!niche){ toast('Сначала выбери нишу'); return; }
+
+  var q = encodeURIComponent(niche);
+  var c = encodeURIComponent(city);
+  var url = '';
+
+  if(src === '2gis'){
+    url = 'https://2gis.ru/' + c.toLowerCase().replace(/\s+/g,'') + '/search/' + q + '/filters/hasnt_site';
+  } else if(src === 'yandex'){
+    url = 'https://yandex.ru/maps/?text=' + encodeURIComponent(niche + ' ' + city);
+  } else if(src === 'vk'){
+    url = 'https://vk.com/search?c%5Bq%5D=' + encodeURIComponent(niche + ' ' + city) + '&c%5Bsection%5D=communities';
+  } else if(src === 'avito'){
+    url = 'https://www.avito.ru/' + c.toLowerCase().replace(/\s+/g,'') + '?q=' + q;
+  } else if(src === 'google'){
+    url = 'https://yandex.ru/search/?text=' + encodeURIComponent(niche + ' ' + city);
+  }
+  if(url) window.open(url, '_blank');
+}
+
+function checkOne(l){
+  var q = encodeURIComponent((l.name || '') + ' ' + (l.city || 'Красноярск') + ' сайт');
+  window.open('https://yandex.ru/search/?text=' + q, '_blank');
+}
+
+/* ---------- модалка ---------- */
+function openModal(idx){
+  editIdx = typeof idx === 'number' ? idx : -1;
+  var m = document.getElementById('modal');
+  var l = editIdx >= 0 ? leads[editIdx] : null;
+
+  document.getElementById('mTitle').textContent = l ? 'Изменить' : 'Добавить клиента';
+  document.getElementById('fName').value = l ? l.name : '';
+  document.getElementById('fPhone').value = l ? (l.phone || '') : '';
+  document.getElementById('fSiteVal').value = l ? (l.site || 'unk') : 'unk';
+  document.getElementById('fVk').value = l ? (l.vk || '') : '';
+  document.getElementById('fNote').value = l ? (l.note || '') : '';
+  m.classList.add('on');
+  setTimeout(function(){ document.getElementById('fName').focus(); }, 50);
+}
+function closeModal(){ document.getElementById('modal').classList.remove('on'); editIdx = -1; }
+
+function saveModal(){
+  var name = document.getElementById('fName').value.trim();
+  if(!name){ toast('Нужно название'); return; }
+
+  var obj = {
+    id: editIdx >= 0 ? leads[editIdx].id : uid(),
+    name: name,
+    phone: document.getElementById('fPhone').value.trim(),
+    site: document.getElementById('fSiteVal').value,
+    vk: document.getElementById('fVk').value.trim(),
+    note: document.getElementById('fNote').value.trim(),
+    niche: (document.getElementById('qNiche').value || '').trim(),
+    city: (document.getElementById('qCity').value || '').trim(),
+    status: editIdx >= 0 ? leads[editIdx].status : 'new'
+  };
+
+  if(editIdx >= 0){ leads[editIdx] = obj; }
+  else { leads.unshift(obj); }
+
+  save(); render(); closeModal();
+  toast(editIdx >= 0 ? 'Изменено' : 'Добавлено');
+}
+
+/* ---------- CSV ---------- */
+function exportCSV(){
+  if(!leads.length){ toast('Таблица пуста'); return; }
+  var head = ['Название','Телефон','Сайт','ВК','Статус','Ниша','Город','Заметка'];
+  var rows = leads.map(function(l){
+    return [
+      l.name, l.phone || '', l.site || '', l.vk || '',
+      (STATUS[l.status] || STATUS.new).t, l.niche || '', l.city || '', l.note || ''
+    ].map(function(v){
+      return '"' + String(v).replace(/"/g,'""') + '"';
+    }).join(';');
+  });
+  var csv = '\uFEFF' + head.join(';') + '\n' + rows.join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vlp-klienty-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  toast('Файл скачан');
+}
+
+/* ---------- события ---------- */
+document.getElementById('tbody').addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]');
+  if(!b) return;
+  var idx = parseInt(b.dataset.i, 10);
+  var l = leads[idx];
+  if(!l) return;
+  var act = b.dataset.act;
+
+  if(act === 'cycle'){
+    var cur = ORDER.indexOf(l.status);
+    l.status = ORDER[(cur + 1) % ORDER.length];
+    save(); render();
+  } else if(act === 'edit'){
+    openModal(idx);
+  } else if(act === 'del'){
+    leads.splice(idx, 1);
+    save(); render(); toast('Удалено');
+  } else if(act === 'check'){
+    checkOne(l);
+  }
+});
+
+/* ---------- СОБРАТЬ СО ВСЕХ ИСТОЧНИКОВ ---------- */
+function collectAll(){
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim() || 'Красноярск';
+  if(!niche){ toast('Сначала выбери нишу'); return; }
+
+  var q = encodeURIComponent(niche);
+  var citySlug = city.toLowerCase().replace(/\s+/g,'').replace(/ё/g,'e');
+  var cityQ = encodeURIComponent(city);
+
+  var urls = [
+    'https://2gis.ru/' + citySlug + '/search/' + q + '/filters/hasnt_site',
+    'https://yandex.ru/maps/?text=' + encodeURIComponent(niche + ' ' + city),
+    'https://vk.com/search?c%5Bq%5D=' + encodeURIComponent(niche + ' ' + city) + '&c%5Bsection%5D=communities',
+    'https://www.avito.ru/' + citySlug + '?q=' + q,
+    'https://yandex.ru/search/?text=' + encodeURIComponent(niche + ' ' + city + ' без сайта')
+  ];
+
+  urls.forEach(function(u){
+    window.open(u, '_blank');
+  });
+
+  toast('Открыл 5 источников по нише «' + niche + '»');
+}
+
+/* ---------- РАЗБОР ВСТАВЛЕННОГО СПИСКА ---------- */
+var parsed = [];
+
+var RE_PHONE = /(?:\+7|8|7)[\s\-()]*(?:\d[\s\-()]*){9,11}/g;
+var RE_VK = /(?:https?:\/\/)?(?:m\.)?vk\.(?:com|ru)\/[A-Za-z0-9_.\-]+/i;
+var RE_SITE = /(?:https?:\/\/)?(?:[a-z0-9][a-z0-9\-]{1,60}\.)+(?:ru|com|рф|su|net|org|io|pro|site|shop|store)(?:\/[^\s,;]*)?/i;
+var RE_DATE = /^\s*\d{1,2}[./]\d{1,2}([./]\d{2,4})?\s*$/;
+
+function cleanPhone(raw){
+  var d = String(raw).replace(/[^\d+]/g, '');
+  if(d.indexOf('+7') === 0) d = d.slice(2);
+  if(d.charAt(0) === '8') d = d.slice(1);
+  if(d.charAt(0) === '7') d = d.slice(1);
+  if(d.length !== 10) return String(raw).trim();
+  return '+7 ' + d.slice(0,3) + ' ' + d.slice(3,6) + '-' + d.slice(6,8) + '-' + d.slice(8,10);
+}
+
+function looksLikeName(line){
+  var t = line.trim();
+  if(!t) return false;
+  if(t.length < 2 || t.length > 70) return false;
+  if(/^[\d\s\-–—.,/]+$/.test(t)) return false;
+  if(/^(тел|телефон|адрес|сайт|время|часы|режим|отзыв|рейтинг|кафе|магазин|услуги?)\b/i.test(t) && t.length < 12) return false;
+  if(RE_DATE.test(t)) return false;
+  return true;
+}
+
+function parseList(text){
+  var RE_PH = /(?:\+7|8|7)[\s\-()]*(?:\d[\s\-()]*){9,11}/;
+  var RE_VKX = /(?:https?:\/\/)?(?:m\.)?vk\.(?:com|ru)\/[A-Za-z0-9_.\-]+/i;
+  var RE_SITEX = /(?:https?:\/\/)?(?:[a-zA-Z0-9][a-zA-Z0-9\-]{1,60}\.)+(?:ru|com|рф|su|net|org|io|pro|site|shop|store|biz|info)(?:\/[^\s,;]*)?/i;
+  var RE_ADDR = /(^|\s)(ул|улица|пр|проспект|пер|переулок|шоссе|мкр|микрорайон|дом|стр|строение|корп|кв|оф|пом|площадь|наб|набережная)\.?\s*[А-Яа-я0-9\-\/]/i;
+  var RE_LABEL = /^(?:сайт|веб|тел\.?|телефон|адрес|вк|вконтакте|instagram|инстаграм)\s*:?\s*/i;
+  var RE_JUNK = /^(кафе|ресторан|бар|магазин|салон|студия|отзыв|рейтинг|оценк|часы|время работы|режим|доставка|меню|цена|чек|ланч|скидк|акци)/i;
+
+  function normPhone(raw){
+    var d = String(raw).replace(/[^\d]/g, '');
+    if(d.length === 11 && d.charAt(0) === '8') d = '7' + d.slice(1);
+    if(d.length === 11 && d.charAt(0) === '7'){
+      return '+7 ' + d.slice(1,4) + ' ' + d.slice(4,7) + '-' + d.slice(7,9) + '-' + d.slice(9,11);
+    }
+    if(d.length === 10){
+      return '+7 ' + d.slice(0,3) + ' ' + d.slice(3,6) + '-' + d.slice(6,8) + '-' + d.slice(8,10);
+    }
+    return String(raw).trim();
+  }
+
+  function cleanName(t){
+    var x = String(t).replace(/\s+/g, ' ').trim();
+    // срезаю подписи в начале
+    var prev;
+    do { prev = x; x = x.replace(RE_LABEL, '').trim(); } while(x !== prev);
+    // обрезаю по разделителям каталогов
+    x = x.split(/\s[·|•]\s/)[0];
+    x = x.split(/\s+-\s+/)[0];
+    // убираю служебные слова, случайно попавшие в название
+    x = x.replace(/\s*(сайт|веб|телефон|адрес|вконтакте|instagram)\s*:?/gi, ' ');
+    // убираю хвосты-пояснения: «круглосуточно», «без выходных», «доставка» и т.п.
+    x = x.replace(/\s+(круглосуточно|без выходных|ежедневно|навынос|самовывоз|доставка).*$/i, ' ');
+    x = x.replace(/\s+/g, ' ');
+    // убираю хвостовые служебные слова
+    x = x.replace(/[\s,;:.\-]+$/, '');
+    return x.trim();
+  }
+
+  var entries = [];
+  var cur = null;
+  var pendingName = '';
+
+  function pushCur(){
+    if(cur && cur.name){
+      entries.push(cur);
+    }
+    cur = null;
+  }
+
+  var lines = String(text).split(/\r?\n/);
+
+  for(var i = 0; i < lines.length; i++){
+    var line = lines[i].replace(/\s+/g, ' ').trim();
+    if(!line) continue;
+
+    // сайт и вк вынимаю сразу
+    var siteM = line.match(RE_SITEX);
+    var site = '';
+    if(siteM && !/vk\.(com|ru)/i.test(siteM[0]) && !/2gis|yandex|avito|google|mail\.ru/i.test(siteM[0])){
+      site = siteM[0];
+    }
+    var vkM = line.match(RE_VKX);
+    var vk = vkM ? vkM[0] : '';
+
+    // телефоны в строке
+    var phones = [];
+    var rest = line;
+    var m;
+    while((m = rest.match(RE_PH))){
+      phones.push(m[0]);
+      rest = rest.slice(0, m.index) + ' ' + rest.slice(m.index + m[0].length);
+    }
+
+    // текст без телефона/ссылок — кандидат в название или адрес
+    var txt = rest
+      .replace(RE_VKX, ' ')
+      .replace(RE_SITEX, ' ')
+      .replace(/(?:сайт|веб)\s*:?\s*/gi, ' ')
+      .replace(/\s*(круглосуточно|без\s+выходных|ежедневно|навынос|самовывоз|доставка|пн[\-–]вс).*$/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    var isAddr = txt ? RE_ADDR.test(txt) : false;
+
+    if(phones.length){
+      phones.forEach(function(ph, k){
+        var isFirst = (k === 0);
+        var nameForThis = '';
+
+        if(isFirst){
+          // текст перед телефоном в этой же строке — кандидат в название
+          if(txt && !isAddr && txt.length <= 70) nameForThis = cleanName(txt);
+          else if(pendingName) nameForThis = cleanName(pendingName);
+        } else {
+          nameForThis = '';
+        }
+
+        if(!nameForThis){
+          // для второго и далее телефонов в строке берём что было
+          nameForThis = pendingName ? cleanName(pendingName) : '';
+        }
+
+        // если у текущей записи уже есть телефон — закрываем её
+        if(cur && cur.phone) pushCur();
+
+        if(cur && !cur.phone){
+          cur.phone = normPhone(ph);
+          if(site) { cur.site = 'yes'; cur.siteUrl = site; }
+          if(vk) cur.vk = vk;
+        } else {
+          cur = {
+            name: nameForThis || '',
+            phone: normPhone(ph),
+            site: site ? 'yes' : 'unk',
+            siteUrl: site || '',
+            vk: vk || ''
+          };
+        }
+        pendingName = '';
+      });
+      continue;
+    }
+
+    // строки без телефона
+    if(site || vk){
+      if(cur){
+        if(site) { cur.site = 'yes'; cur.siteUrl = site; }
+        if(vk) cur.vk = vk;
+      } else {
+        // запомним на будущее
+        if(site) pendingName = pendingName; // no-op
+      }
+    }
+
+    if(isAddr) continue;
+    if(!txt) continue;
+    if(txt.length < 2 || txt.length > 70) continue;
+    if(RE_JUNK.test(txt) && txt.length < 22) continue;
+    if(/^[\d\s\-–—.,/]+$/.test(txt)) continue;
+    if(/^(сегодня|завтра|открыто|закрыто)/i.test(txt)) continue;
+
+    var nm = cleanName(txt);
+    if(!nm || nm.length < 2) continue;
+
+    // имя относится к записи без телефона — сохраняем как ожидающее
+    if(cur && !cur.phone && cur.name){
+      // у текущей уже есть имя и нет телефона: если пришло ещё имя — начинаем новую
+      pendingName = nm;
+    } else if(cur && cur.phone){
+      pendingName = nm;
+    } else {
+      pendingName = nm;
+    }
+  }
+  pushCur();
+
+  // досборка: записи с телефоном, но без имени — пробуем взять ожидающее
+  var out = entries.filter(function(x){ return x.name && x.name.length > 1; });
+
+  // убираю дубли
+  var seen = {};
+  return out.filter(function(x){
+    var key = (x.name + '|' + x.phone).toLowerCase();
+    if(seen[key]) return false;
+    seen[key] = true;
+    return true;
+  });
+}
+
+function openPaste(){
+  parsed = [];
+  document.getElementById('pasteArea').value = '';
+  document.getElementById('parsedList').innerHTML = '';
+  document.getElementById('parsedList').style.display = 'none';
+  document.getElementById('parsedHead').style.display = 'none';
+  document.getElementById('pAdd').style.display = 'none';
+  document.getElementById('pParse').style.display = '';
+  document.getElementById('pasteModal').classList.add('on');
+  setTimeout(function(){ document.getElementById('pasteArea').focus(); }, 60);
+}
+
+function renderParsed(){
+  var head = document.getElementById('parsedHead');
+  var list = document.getElementById('parsedList');
+  var addBtn = document.getElementById('pAdd');
+
+  if(!parsed.length){
+    toast('Ничего не распознал. Попробуй вставить текст с телефонами.');
+    head.style.display = 'none';
+    list.style.display = 'none';
+    addBtn.style.display = 'none';
+    return;
+  }
+
+  document.getElementById('pCount').textContent = parsed.length;
+  head.style.display = 'flex';
+  list.style.display = 'block';
+  addBtn.style.display = '';
+  document.getElementById('pParse').style.display = 'none';
+
+  list.innerHTML = parsed.map(function(x, i){
+    var cls = x.site === 'yes' ? 'yes' : (x.site === 'no' ? 'no' : 'unk');
+    var txt = x.site === 'yes' ? 'сайт' : '?';
+    return '<div class="prow">' +
+      '<input type="checkbox" data-pi="' + i + '" checked>' +
+      '<span class="pn" title="' + x.name.replace(/"/g,'') + '">' + x.name + '</span>' +
+      '<span class="pp">' + (x.phone || '—') + '</span>' +
+      '<span class="ps ' + cls + '">' + txt + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function doParse(){
+  var txt = document.getElementById('pasteArea').value;
+  if(!txt.trim()){ toast('Вставь текст в поле'); return; }
+  parsed = parseList(txt);
+  renderParsed();
+}
+
+function addParsed(){
+  var boxes = document.querySelectorAll('#parsedList input[type=checkbox]');
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim();
+  var n = 0;
+
+  boxes.forEach(function(b){
+    if(!b.checked) return;
+    var i = parseInt(b.dataset.pi, 10);
+    var x = parsed[i];
+    if(!x) return;
+    leads.unshift({
+      id: uid(),
+      name: x.name,
+      phone: x.phone,
+      site: x.site,
+      siteUrl: x.siteUrl || '',
+      vk: x.vk || '',
+      note: x.siteUrl ? ('сайт: ' + x.siteUrl) : '',
+      niche: niche,
+      city: city,
+      status: 'new'
+    });
+    n++;
+  });
+
+  if(!n){ toast('Ничего не выбрано'); return; }
+  save(); render();
+  document.getElementById('pasteModal').classList.remove('on');
+  toast('Добавлено: ' + n);
+}
+
+/* ---------- СБОР ИЗ 2ГИС С ПРОВЕРКОЙ КАРТОЧЕК ---------- */
+function g2Url(niche, city){
+  var slug = city.toLowerCase().replace(/\s+/g,'').replace(/ё/g,'e');
+  return 'https://2gis.ru/' + slug + '/search/' + encodeURIComponent(niche) + '/filters/hasnt_site';
+}
+
+function g2LinkValue(){
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim() || 'Красноярск';
+  return g2Url(niche || 'клининг', city);
+}
+
+function openG2(){
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim() || 'Красноярск';
+  if(!niche){ toast('Сначала выбери нишу'); return; }
+
+  // запоминаю задание для страницы сбора
+  try{
+    localStorage.setItem('vlp_g2_task', JSON.stringify({niche:niche, city:city, ts:Date.now()}));
+  }catch(e){}
+
+  var w = window.open(g2Url(niche, city), '_blank');
+  document.getElementById('g2Modal').classList.remove('on');
+  toast('2ГИС открыт. Внизу страницы вставь строку сбора.');
+  if(!w) toast('Всплывающее окно заблокировано — разреши окна для этой страницы');
+}
+
+var BOOKLET_CODE = 'javascript:(function(){ var links=[].slice.call(document.querySelectorAll(\'a[href*=\"/firm/\"]\')); var ids=[];var seen={}; links.forEach(function(a){var m=(a.getAttribute(\'href\')||\'\').match(/\\/firm\\/(\\d+)/);if(m&&!seen[m[1]]){seen[m[1]]=1;ids.push(m[1]);}}); if(!ids.length){alert(\'Не нашёл карточки. Открой поиск 2ГИС с фильтром «без сайта».\');return;} var out=[];var i=0; var box=document.createElement(\'div\'); box.style.cssText=\'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:999999;background:#111;color:#0f0;padding:16px 24px;border-radius:10px;font:14px monospace;box-shadow:0 10px 40px #000\'; box.textContent=\'VLP: собираю 0 из \'+ids.length; document.body.appendChild(box); function norm(x){var d=String(x).replace(/\\D/g,\'\');if(d.length===11&&d[0]===\'8\')d=\'7\'+d.slice(1);if(d.length===11&&d[0]===\'7\')return \'+7 \'+d.slice(1,4)+\' \'+d.slice(4,7)+\'-\'+d.slice(7,9)+\'-\'+d.slice(9,11);return \'\';} function step(){   if(i>=ids.length){     var txt=out.join(\'\\n\\n\');     var ta=document.createElement(\'textarea\');ta.value=txt;document.body.appendChild(ta);ta.select();     try{document.execCommand(\'copy\');}catch(e){}     document.body.removeChild(ta);     box.textContent=\'VLP: готово! Собрано \'+out.length+\'. Список в буфере.\';     box.style.color=\'#0f0\';     setTimeout(function(){box.remove();},6000);     return;   }   fetch(\'/krasnoyarsk/firm/\'+ids[i],{headers:{\'Accept\':\'text/html\'}}).then(function(r){return r.text();}).then(function(h){     var name=\'\';     var nm=h.match(/<meta property=\"og:title\" content=\"([^\"]+)\"/);     if(nm)name=nm[1].split(\',\')[0].split(\'—\')[0].trim();     var phone=\'\';     var ph=h.match(/href=\"tel:(\\+?\\d{10,15})\"/);     if(ph)phone=norm(ph[1]);     var site=\'\';     var st=h.match(/link\\.2gis\\.ru[^\"]*?https?:\\/\\/([a-z0-9\\-.]+\\.(?:ru|com|рф))[^\"]*\"/i);     if(st&&!/2gis|yandex|sber|otello|mail\\.ru|vk\\.com/i.test(st[1]))site=st[1];     if(name)out.push(name+\'\\n\'+(phone||\'\')+(site?\'\\nсайт: \'+site:\'\'));   }).catch(function(){}).then(function(){     i++;     box.textContent=\'VLP: собираю \'+i+\' из \'+ids.length;     setTimeout(step,400);   }); } step(); })()';
+
+document.getElementById('copyBook').addEventListener('click', function(){
+  var ta = document.createElement('textarea');
+  ta.value = BOOKLET_CODE;
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); toast('Закладка скопирована'); }
+  catch(e){ toast('Не смог скопировать — нажми «показать код»'); }
+  document.body.removeChild(ta);
+});
+
+document.getElementById('showBook').addEventListener('click', function(){
+  var ta = document.getElementById('bookCode');
+  if(ta.style.display === 'none'){
+    ta.style.display = 'block';
+    ta.value = BOOKLET_CODE;
+    ta.select();
+  } else {
+    ta.style.display = 'none';
+  }
+});
+
+document.getElementById('btn2gis').addEventListener('click', function(){
+  var link = g2LinkValue();
+  document.getElementById('g2Link').value = link;
+  document.getElementById('g2Go').href = link;
+  document.getElementById('g2Modal').classList.add('on');
+});
+
+document.getElementById('copyLink').addEventListener('click', function(){
+  var el = document.getElementById('g2Link');
+  el.select();
+  try{ document.execCommand('copy'); toast('Ссылка скопирована — открой её в новой вкладке'); }
+  catch(e){ toast('Выдели и скопируй вручную'); }
+});
+document.getElementById('g2Cancel').addEventListener('click', function(){
+  document.getElementById('g2Modal').classList.remove('on');
+});
+// ссылка с настоящим href — браузер не считает её всплывающим окном
+document.getElementById('g2Go').addEventListener('click', function(){
+  var el = document.getElementById('g2Link');
+  var link = el.value || g2LinkValue();
+  this.href = link;
+  setTimeout(function(){ document.getElementById('g2Modal').classList.remove('on'); }, 300);
+  toast('Открываю 2ГИС. Жми закладку «VLP Сбор».');
+});
+document.getElementById('g2Modal').addEventListener('click', function(e){
+  if(e.target.id === 'g2Modal') e.currentTarget.classList.remove('on');
+});
+
+// принимаю результат обратно: через localStorage (другая вкладка) или через postMessage
+window.addEventListener('storage', function(e){
+  if(e.key !== 'vlp_g2_result') return;
+  try{
+    var data = JSON.parse(e.newValue || '[]');
+    if(Array.isArray(data) && data.length){
+      mergeG2(data);
+      try{ localStorage.removeItem('vlp_g2_result'); }catch(err){}
+    }
+  }catch(err){}
+});
+
+function mergeG2(list){
+  var niche = (document.getElementById('qNiche').value || '').trim();
+  var city = (document.getElementById('qCity').value || '').trim();
+  var existing = {};
+  leads.forEach(function(l){ existing[(l.name||'').toLowerCase()] = true; });
+
+  var added = 0, skipped = 0;
+  list.forEach(function(x){
+    var nm = (x.name || '').trim();
+    if(!nm) return;
+    if(existing[nm.toLowerCase()]){ skipped++; return; }
+
+    var hasSite = !!x.site;
+    leads.unshift({
+      id: uid(),
+      name: nm,
+      phone: x.phone || '',
+      site: hasSite ? 'yes' : 'no',
+      siteUrl: x.site || '',
+      vk: x.vk || '',
+      note: hasSite ? ('сайт: ' + x.site) : 'проверено в 2ГИС',
+      niche: niche,
+      city: city,
+      status: 'new'
+    });
+    existing[nm.toLowerCase()] = true;
+    added++;
+  });
+
+  save(); render();
+  toast('Добавлено: ' + added + (skipped ? ', дублей пропущено: ' + skipped : ''));
+}
+
+document.getElementById('btnCollectAll').addEventListener('click', collectAll);
+document.getElementById('btnPaste').addEventListener('click', openPaste);
+document.getElementById('pCancel').addEventListener('click', function(){
+  document.getElementById('pasteModal').classList.remove('on');
+});
+document.getElementById('pParse').addEventListener('click', doParse);
+document.getElementById('pAdd').addEventListener('click', addParsed);
+document.getElementById('pAll').addEventListener('click', function(){
+  document.querySelectorAll('#parsedList input[type=checkbox]').forEach(function(b){ b.checked = true; });
+});
+document.getElementById('pNone').addEventListener('click', function(){
+  document.querySelectorAll('#parsedList input[type=checkbox]').forEach(function(b){ b.checked = false; });
+});
+document.getElementById('pasteModal').addEventListener('click', function(e){
+  if(e.target.id === 'pasteModal') e.currentTarget.classList.remove('on');
+});
+
+document.querySelectorAll('.sbtn[data-src]').forEach(function(b){
+  b.addEventListener('click', function(){ openSearch(b.dataset.src); });
+});
+
+document.querySelectorAll('#quick .chip').forEach(function(c){
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#quick .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    document.getElementById('qNiche').value = c.dataset.n;
+    render();
+  });
+});
+
+// при ручном вводе ниши таблица тоже перефильтровывается
+document.getElementById('qNiche').addEventListener('input', function(){
+  var v = (this.value || '').trim().toLowerCase();
+  document.querySelectorAll('#quick .chip').forEach(function(x){
+    x.classList.toggle('on', (x.dataset.n || '').toLowerCase() === v);
+  });
+  render();
+});
+document.getElementById('onlyNiche').addEventListener('change', render);
+
+document.getElementById('addManual').addEventListener('click', function(){ openModal(-1); });
+document.getElementById('mCancel').addEventListener('click', closeModal);
+document.getElementById('mSave').addEventListener('click', saveModal);
+document.getElementById('fStatus').addEventListener('change', render);
+document.getElementById('fSite').addEventListener('change', render);
+document.getElementById('btnExport').addEventListener('click', exportCSV);
+
+document.getElementById('btnClear').addEventListener('click', function(){
+  if(!leads.length){ toast('Уже пусто'); return; }
+  if(confirm('Удалить все записи? Это нельзя отменить.')){
+    leads = []; save(); render(); toast('Очищено');
+  }
+});
+
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target.id === 'modal') closeModal();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeModal();
+});
+
+/* ---------- старт ---------- */
+load();
+
+// если совсем пусто — кладу пример, чтобы было понятно, как выглядит
+if(!leads.length){
+  leads = [
+    {id:uid(), name:'Клинингcity', phone:'+7 391 000-00-01', site:'no', vk:'', note:'по списку от 05.12', niche:'клининг', city:'Красноярск', status:'new'},
+    {id:uid(), name:'Чистый House', phone:'+7 391 000-00-02', site:'no', vk:'', note:'проверить телефон', niche:'клининг', city:'Красноярск', status:'call'},
+    {id:uid(), name:'Люблю цветы', phone:'+7 391 232-82-92', site:'no', vk:'vk.com/loveflowers24', note:'только ВК, цветочный', niche:'цветы', city:'Красноярск', status:'new'},
+    {id:uid(), name:'Botanika', phone:'+7 391 250-03-63', site:'no', vk:'vk.com/botanika_krsk', note:'академия флористики', niche:'цветы', city:'Красноярск', status:'new'},
+    {id:uid(), name:'СоВа', phone:'+7 908 211-11-15', site:'no', vk:'vk.com/sovakrsk24', note:'студия праздников', niche:'детские центры', city:'Красноярск', status:'new'},
+    {id:uid(), name:'ЯР Авто', phone:'+7 391 259-62-12', site:'no', vk:'', note:'круглосуточно, Шахтёров 18/3', niche:'шиномонтаж', city:'Красноярск', status:'call'}
+  ];
+  save();
+}
+render();
+})();
+</script>
+</body>
+</html>
