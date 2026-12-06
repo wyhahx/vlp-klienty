@@ -291,6 +291,14 @@ tbody tr.done{opacity:.45}
   box-shadow:0 20px 40px -20px rgba(0,0,0,.9);
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.syncbox{display:flex;align-items:center;gap:7px;font-size:12px;opacity:.85;white-space:nowrap;margin-left:auto}
+.syncbox .dot{width:8px;height:8px;border-radius:50%;background:#888;flex:none;transition:background .2s}
+.syncbox .dot.ok{background:#22c55e}
+.syncbox .dot.err{background:#ef4444}
+.syncbox .dot.work{background:#eab308}
+.syncbox button{border:1px solid currentColor;background:transparent;color:inherit;opacity:.6;border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}
+.syncbox button:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -303,6 +311,10 @@ tbody tr.done{opacity:.45}
       <div class="stat"><b id="sNoSite">0</b><small>без сайта</small></div>
       <div class="stat"><b id="sCalled">0</b><small>звонил</small></div>
       <div class="stat"><b id="sYes">0</b><small>заинтересован</small></div>
+      <div class="syncbox" id="syncBox" title="Клик — обновить из общей базы">
+        <span class="dot" id="syncDot"></span><span id="syncTxt">только у тебя</span>
+        <button id="btnKey" type="button">ключ</button>
+      </div>
     </div>
   </div>
 </header>
@@ -642,6 +654,135 @@ var SEED = [{"id":"клининг_1","name":"Аспект","phone":"+7 923 277-6
 var leads = [];
 var editIdx = -1;
 
+/* ---------- ОБЩАЯ БАЗА (GitHub) ---------- */
+var SYNC = {
+  repo: 'wyhahx/vlp-klienty',
+  path: '.base.json',
+  tokenKey: 'vlp_gh_token',
+  token: '',
+  sha: null,
+  timer: null,
+  busy: false
+};
+var DEL = {};
+try{ DEL = JSON.parse(localStorage.getItem('vlp_del_v1') || '{}') || {}; }catch(e){ DEL = {}; }
+
+function syncToken(){
+  var t = localStorage.getItem(SYNC.tokenKey) || '';
+  if(!t){
+    var m = location.search.match(/[?&]t=([^&]+)/);
+    if(m) t = decodeURIComponent(m[1]);
+  }
+  SYNC.token = (t || '').trim();
+  return SYNC.token;
+}
+function saveToken(t){
+  if(t) localStorage.setItem(SYNC.tokenKey, t);
+  else localStorage.removeItem(SYNC.tokenKey);
+  SYNC.token = (t || '').trim();
+  if(/[?&]t=/.test(location.search)) history.replaceState(null, '', location.pathname);
+}
+function syncUI(state, msg){
+  var d = document.getElementById('syncDot'), t = document.getElementById('syncTxt');
+  if(!d) return;
+  d.className = 'dot ' + (state === 'ok' ? 'ok' : state === 'err' ? 'err' : state === 'work' ? 'work' : '');
+  t.textContent = msg || ({ok:'общая база', local:'только у тебя', err:'нет связи', work:'сохраняю…'}[state] || state);
+}
+function apiUrl(){
+  return 'https://api.github.com/repos/' + SYNC.repo + '/contents/' + encodeURIComponent(SYNC.path);
+}
+function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(s){ return decodeURIComponent(escape(atob(String(s).replace(/\s/g, '')))); }
+
+function mergeRemote(data){
+  var rl = (data && data.leads) || [];
+  var rd = (data && data.del) || {};
+  Object.keys(rd).forEach(function(id){
+    if(!DEL[id] || rd[id] > DEL[id]) DEL[id] = rd[id];
+  });
+  var byId = {};
+  leads.forEach(function(l){ if(l && l.id) byId[l.id] = l; });
+  Object.keys(DEL).forEach(function(id){
+    var l = byId[id];
+    if(l && (!l.upd || DEL[id] >= (l.upd || 0))) delete byId[id];
+  });
+  rl.forEach(function(r){
+    if(!r || !r.id) return;
+    if(DEL[r.id] && DEL[r.id] >= (r.upd || 0)) return;
+    var l = byId[r.id];
+    if(!l || (r.upd || 0) > (l.upd || 0)) byId[r.id] = r;
+  });
+  leads = Object.keys(byId).map(function(k){ return byId[k]; });
+}
+
+async function pullRemote(showMsg){
+  if(!syncToken()){ syncUI('local'); return false; }
+  syncUI('work', 'обновляю…');
+  try{
+    var r = await fetch(apiUrl() + '?ref=main&n=' + Date.now(), {
+      headers: {'Authorization':'Bearer ' + SYNC.token, 'Accept':'application/vnd.github+json'}
+    });
+    if(r.status === 404){ SYNC.sha = null; syncUI('ok'); if(showMsg) toast('Общая база пока пустая'); return true; }
+    if(r.status === 401 || r.status === 403){ syncUI('err', 'ключ не подходит'); return false; }
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json();
+    SYNC.sha = j.sha;
+    var txt = j.content ? b64dec(j.content) : '';
+    var data = txt ? JSON.parse(txt) : {leads:[], del:{}};
+    mergeRemote(data);
+    saveLocalOnly(); render();
+    syncUI('ok');
+    if(showMsg) toast('Обновлено из общей базы');
+    return true;
+  }catch(e){
+    syncUI('err');
+    return false;
+  }
+}
+
+async function pushRemote(){
+  if(!syncToken()) return;
+  if(SYNC.busy){ schedulePush(); return; }
+  SYNC.busy = true; syncUI('work', 'сохраняю…');
+  try{
+    for(var attempt = 0; attempt < 2; attempt++){
+      if(SYNC.sha === null){
+        var r0 = await fetch(apiUrl() + '?ref=main&n=' + Date.now(), {
+          headers: {'Authorization':'Bearer ' + SYNC.token, 'Accept':'application/vnd.github+json'}
+        });
+        if(r0.ok){ var j0 = await r0.json(); SYNC.sha = j0.sha; }
+      }
+      var body = JSON.stringify({leads: leads, del: DEL});
+      var payload = {
+        message: 'sync ' + new Date().toISOString(),
+        content: b64enc(body),
+        branch: 'main'
+      };
+      if(SYNC.sha) payload.sha = SYNC.sha;
+      var r = await fetch(apiUrl(), {
+        method: 'PUT',
+        headers: {'Authorization':'Bearer ' + SYNC.token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if(r.ok){
+        var jj = await r.json();
+        SYNC.sha = (jj.content && jj.content.sha) || SYNC.sha;
+        syncUI('ok'); SYNC.busy = false; return;
+      }
+      if(r.status === 409 || r.status === 422){ SYNC.sha = null; continue; }
+      if(r.status === 401 || r.status === 403){ syncUI('err', 'ключ не подходит'); SYNC.busy = false; return; }
+      throw new Error('HTTP ' + r.status);
+    }
+    syncUI('err');
+  }catch(e){ syncUI('err'); }
+  SYNC.busy = false;
+}
+function schedulePush(){
+  if(!SYNC.token) return;
+  clearTimeout(SYNC.timer);
+  SYNC.timer = setTimeout(pushRemote, 1500);
+}
+
 /* ---------- хранилище ---------- */
 function load(){
   try{
@@ -651,8 +792,15 @@ function load(){
   }catch(e){ leads = []; }
   if(!Array.isArray(leads)) leads = [];
 }
+function saveLocalOnly(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(leads));
+    localStorage.setItem('vlp_del_v1', JSON.stringify(DEL));
+  }catch(e){}
+}
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(leads)); }catch(e){}
+  saveLocalOnly();
+  schedulePush();
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
@@ -784,7 +932,8 @@ function saveModal(){
     note: document.getElementById('fNote').value.trim(),
     niche: (document.getElementById('qNiche').value || '').trim(),
     city: (document.getElementById('qCity').value || '').trim(),
-    status: editIdx >= 0 ? leads[editIdx].status : 'new'
+    status: editIdx >= 0 ? leads[editIdx].status : 'new',
+    upd: Date.now()
   };
 
   if(editIdx >= 0){ leads[editIdx] = obj; }
@@ -827,10 +976,12 @@ document.getElementById('tbody').addEventListener('click', function(e){
   if(act === 'cycle'){
     var cur = ORDER.indexOf(l.status);
     l.status = ORDER[(cur + 1) % ORDER.length];
+    l.upd = Date.now();
     save(); render();
   } else if(act === 'edit'){
     openModal(idx);
   } else if(act === 'del'){
+    DEL[l.id] = Date.now();
     leads.splice(idx, 1);
     save(); render(); toast('Удалено');
   } else if(act === 'check'){
@@ -1315,6 +1466,7 @@ document.getElementById('btnExport').addEventListener('click', exportCSV);
 document.getElementById('btnClear').addEventListener('click', function(){
   if(!leads.length){ toast('Уже пусто'); return; }
   if(confirm('Удалить все записи? Это нельзя отменить.')){
+    leads.forEach(function(l){ DEL[l.id] = Date.now(); });
     leads = []; save(); render(); toast('Очищено');
   }
 });
@@ -1328,6 +1480,7 @@ document.addEventListener('keydown', function(e){
 
 /* ---------- старт ---------- */
 load();
+syncToken();
 
 // если совсем пусто — кладу пример, чтобы было понятно, как выглядит
 if(!leads.length){
@@ -1342,6 +1495,24 @@ if(!leads.length){
   save();
 }
 render();
+
+document.getElementById('btnKey').addEventListener('click', function(){
+  var cur = localStorage.getItem(SYNC.tokenKey) || '';
+  var t = prompt('Ключ общей базы (вставь и нажми ОК).\nПустое поле — убрать ключ с этого устройства.', cur);
+  if(t === null) return;
+  t = t.trim();
+  saveToken(t);
+  if(!t){ syncUI('local'); SYNC.sha = null; toast('Ключ убран'); return; }
+  toast('Ключ сохранён');
+  pullRemote(true).then(function(ok){ if(ok) schedulePush(); });
+});
+document.getElementById('syncBox').addEventListener('click', function(e){
+  if(e.target.id === 'btnKey') return;
+  if(!SYNC.token){ toast('Нажми «ключ» и вставь ключ общей базы'); return; }
+  pullRemote(true);
+});
+if(SYNC.token) pullRemote(false); else syncUI('local');
+setInterval(function(){ if(SYNC.token) pullRemote(false); }, 60000);
 })();
 </script>
 </body>
