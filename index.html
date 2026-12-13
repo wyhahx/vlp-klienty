@@ -483,6 +483,7 @@ tbody tr.done{opacity:.42}
     <div class="field">
       <label>Город</label>
       <select id="cityPick" style="width:100%;padding:8px;border:1px solid #d9d9d9;border-radius:6px;margin-bottom:6px;font-size:14px">
+        <option>Все города</option>
         <option>Красноярск</option>
         <option>Ачинск</option>
         <option>Канск</option>
@@ -505,7 +506,7 @@ tbody tr.done{opacity:.42}
       sel.addEventListener("change", function(){
         inp.value=sel.value;
         inp.dispatchEvent(new Event("input",{bubbles:true}));
-        inp.dispatchEvent(new Event("change",{bubbles:true}));
+        inp.dispatchEvent(new Event("change",{bubbles:true})); if(window.__vlpRender) window.__vlpRender();
       });
     })();
     </script>
@@ -910,13 +911,13 @@ var ORDER = ['new','call','wait','yes','no'];
 function render(){
   var body = document.getElementById('tbody');
   var fSt = document.getElementById('fStatus').value;
-  var fSite = document.getElementById('fSite').value;
+  var fSite = document.getElementById('fSite').value; var fCity = (document.getElementById('cityPick') ? document.getElementById('cityPick').value : '');
   var fNiche = (document.getElementById('qNiche').value || '').trim().toLowerCase();
   var onlyNiche = document.getElementById('onlyNiche').checked;
 
   var list = leads.filter(function(l){
     if(fSt && l.status !== fSt) return false;
-    if(fSite && l.site !== fSite) return false;
+    if(fSite && l.site !== fSite) return false; if(fCity && fCity !== 'Все города' && String(l.city||'').trim() !== fCity) return false;
     if(onlyNiche && fNiche){
       if(String(l.niche || '').trim().toLowerCase() !== fNiche) return false;
     }
@@ -1593,6 +1594,7 @@ document.getElementById('syncBox').addEventListener('click', function(e){
 if(SYNC.token) pullRemote(false); else syncUI('local');
 setInterval(function(){ if(SYNC.token) pullRemote(false); }, 60000);
 })();
+try{window.__vlpRender=render;}catch(e){}
 </script>
 </body>
 </html>
