@@ -1582,6 +1582,6 @@ if(SYNC.token) pullRemote(false); else syncUI('local');
 setInterval(function(){ if(SYNC.token) pullRemote(false); }, 60000);
 })();
 </script>
-<script id="cityPick-hook">(function(){function bind(){var sel=document.getElementById("cityPick"),inp=document.getElementById("qCity");if(!sel||!inp)return;sel.addEventListener("change",function(){inp.value=sel.value;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));var st=document.getElementById("fStatus");if(st)st.dispatchEvent(new Event("change",{bubbles:true}));if(window.__vlpRender)window.__vlpRender();});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else setTimeout(bind,0);})();</script>
+<script id="cityPick-hook">(function(){document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="cityPick")return;var inp=document.getElementById("qCity");if(inp){inp.value=t.value;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}var st=document.getElementById("fStatus");if(st)st.dispatchEvent(new Event("change",{bubbles:true}));if(window.__vlpRender)window.__vlpRender();},true);})();</script>
 </body>
 </html>
