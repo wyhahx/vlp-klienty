@@ -898,7 +898,7 @@ var ORDER = ['new','call','wait','yes','no'];
 function render(){
   var body = document.getElementById('tbody');
   var fSt = document.getElementById('fStatus').value;
-  var fSite = document.getElementById('fSite').value; var fCity = (document.getElementById('cityPick') ? document.getElementById('cityPick').value : '');
+  var fSite = document.getElementById('fSite').value; var fCity = (localStorage.getItem('vlp_city') || ''); if(fCity === 'Все города') fCity = '';
   var fNiche = (document.getElementById('qNiche').value || '').trim().toLowerCase();
   var onlyNiche = document.getElementById('onlyNiche').checked;
 
@@ -1582,6 +1582,6 @@ if(SYNC.token) pullRemote(false); else syncUI('local');
 setInterval(function(){ if(SYNC.token) pullRemote(false); }, 60000);
 })();
 </script>
-<script id="cityPick-hook">(function(){document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="cityPick")return;var inp=document.getElementById("qCity");if(inp){inp.value=t.value;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}var st=document.getElementById("fStatus");if(st)st.dispatchEvent(new Event("change",{bubbles:true}));if(window.__vlpRender)window.__vlpRender();},true);})();</script>
+<script id="cityPick-hook">(function(){function sync(){var sel=document.getElementById("cityPick");if(!sel)return;var v=localStorage.getItem("vlp_city")||"Все города";sel.value=v;var inp=document.getElementById("qCity");if(inp)inp.value=v;}document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!=="cityPick")return;localStorage.setItem("vlp_city",t.value);var inp=document.getElementById("qCity");if(inp){inp.value=t.value;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}var st=document.getElementById("fStatus");if(st)st.dispatchEvent(new Event("change",{bubbles:true}));if(window.__vlpRender)window.__vlpRender();},true);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();setTimeout(sync,300);})();</script>
 </body>
 </html>
