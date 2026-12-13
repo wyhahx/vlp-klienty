@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -481,7 +481,22 @@ tbody tr.done{opacity:.42}
 
     <div class="field">
       <label>Город</label>
-      <input id="qCity" value="Красноярск">
+      <select id="cityPick" style="width:100%;padding:8px;border:1px solid #d9d9d9;border-radius:6px;margin-bottom:6px;font-size:14px">
+        <option>Все города</option>
+        <option>Красноярск</option>
+        <option>Ачинск</option>
+        <option>Канск</option>
+        <option>Минусинск</option>
+        <option>Железногорск</option>
+        <option>Сосновоборск</option>
+        <option>Дивногорск</option>
+        <option>Лесосибирск</option>
+        <option>Назарово</option>
+        <option>Шарыпово</option>
+        <option>Зеленогорск</option>
+        <option>Енисейск</option>
+      </select>
+      <input id="qCity" value="Красноярск" style="display:none">
     </div>
 
     <div class="chips" id="quick">
@@ -883,13 +898,13 @@ var ORDER = ['new','call','wait','yes','no'];
 function render(){
   var body = document.getElementById('tbody');
   var fSt = document.getElementById('fStatus').value;
-  var fSite = document.getElementById('fSite').value;
+  var fSite = document.getElementById('fSite').value; var fCity = (document.getElementById('cityPick') ? document.getElementById('cityPick').value : '');
   var fNiche = (document.getElementById('qNiche').value || '').trim().toLowerCase();
   var onlyNiche = document.getElementById('onlyNiche').checked;
 
   var list = leads.filter(function(l){
     if(fSt && l.status !== fSt) return false;
-    if(fSite && l.site !== fSite) return false;
+    if(fSite && l.site !== fSite) return false; if(fCity && fCity !== 'Все города' && String(l.city||'').trim() !== fCity) return false;
     if(onlyNiche && fNiche){
       if(String(l.niche || '').trim().toLowerCase() !== fNiche) return false;
     }
@@ -1567,5 +1582,6 @@ if(SYNC.token) pullRemote(false); else syncUI('local');
 setInterval(function(){ if(SYNC.token) pullRemote(false); }, 60000);
 })();
 </script>
+<script id="cityPick-hook">(function(){function bind(){var sel=document.getElementById("cityPick"),inp=document.getElementById("qCity");if(!sel||!inp)return;sel.addEventListener("change",function(){inp.value=sel.value;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));var st=document.getElementById("fStatus");if(st)st.dispatchEvent(new Event("change",{bubbles:true}));if(window.__vlpRender)window.__vlpRender();});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else setTimeout(bind,0);})();</script>
 </body>
 </html>
