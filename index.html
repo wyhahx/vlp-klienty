@@ -482,8 +482,33 @@ tbody tr.done{opacity:.42}
 
     <div class="field">
       <label>Город</label>
+      <select id="cityPick" style="width:100%;padding:8px;border:1px solid #d9d9d9;border-radius:6px;margin-bottom:6px;font-size:14px">
+        <option>Красноярск</option>
+        <option>Ачинск</option>
+        <option>Канск</option>
+        <option>Минусинск</option>
+        <option>Железногорск</option>
+        <option>Сосновоборск</option>
+        <option>Дивногорск</option>
+        <option>Лесосибирск</option>
+        <option>Назарово</option>
+        <option>Шарыпово</option>
+        <option>Зеленогорск</option>
+        <option>Енисейск</option>
+      </select>
       <input id="qCity" value="Красноярск">
     </div>
+    <script>
+    (function(){
+      var sel=document.getElementById("cityPick"), inp=document.getElementById("qCity");
+      if(!sel||!inp) return;
+      sel.addEventListener("change", function(){
+        inp.value=sel.value;
+        inp.dispatchEvent(new Event("input",{bubbles:true}));
+        inp.dispatchEvent(new Event("change",{bubbles:true}));
+      });
+    })();
+    </script>
 
     <div class="chips" id="quick">
       <button class="chip" data-n="клининг">клининг</button>
