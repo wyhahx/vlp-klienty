@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VLP · Поиск клиентов</title>
+<title>LUVA · Поиск клиентов</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -357,7 +357,7 @@ tbody tr.done{opacity:.42}
 
 <header>
   <div class="hd">
-    <div class="logo"><i></i>VLP<span>поиск клиентов</span></div>
+    <div class="logo"><i></i>LUVA<span>поиск клиентов</span></div>
     <div class="stats">
       <div class="stat"><b id="sTotal">0</b><small>всего</small></div>
       <div class="stat"><b id="sNoSite">0</b><small>без сайта</small></div>
@@ -675,7 +675,7 @@ tbody tr.done{opacity:.42}
   <div class="mbox">
     <h3>Сбор из 2ГИС</h3>
     <p style="font-size:12.5px;color:var(--mute);margin:-8px 0 16px;line-height:1.6">
-      Откроется 2ГИС с фильтром «без сайта». Дальше нажми установленную закладку «VLP Сбор» — она сама откроет каждую карточку, вытащит телефон и сайт, скопирует готовый список. Потом вставь его в «Вставить список».
+      Откроется 2ГИС с фильтром «без сайта». Дальше нажми установленную закладку «LUVA Сбор» — она сама откроет каждую карточку, вытащит телефон и сайт, скопирует готовый список. Потом вставь его в «Вставить список».
     </p>
     <div style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.7;color:#a8b2c2">
       <b style="color:var(--ink)">Один раз настроить (2 минуты):</b><br>
@@ -684,7 +684,7 @@ tbody tr.done{opacity:.42}
       3. Правой кнопкой → «Добавить страницу» → в поле адреса вставь<br><br>
       <b style="color:var(--ink)">Каждый раз:</b><br>
       1. Открой 2ГИС по нише<br>
-      2. Нажми закладку «VLP Сбор»<br>
+      2. Нажми закладку «LUVA Сбор»<br>
       3. Через 5–10 секунд список в буфере<br>
       4. В приложении → «Вставить список» → готово
     </div>
@@ -1387,7 +1387,7 @@ function openG2(){
   if(!w) toast('Всплывающее окно заблокировано — разреши окна для этой страницы');
 }
 
-var BOOKLET_CODE = 'javascript:(function(){ var links=[].slice.call(document.querySelectorAll(\'a[href*=\"/firm/\"]\')); var ids=[];var seen={}; links.forEach(function(a){var m=(a.getAttribute(\'href\')||\'\').match(/\\/firm\\/(\\d+)/);if(m&&!seen[m[1]]){seen[m[1]]=1;ids.push(m[1]);}}); if(!ids.length){alert(\'Не нашёл карточки. Открой поиск 2ГИС с фильтром «без сайта».\');return;} var out=[];var i=0; var box=document.createElement(\'div\'); box.style.cssText=\'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:999999;background:#111;color:#0f0;padding:16px 24px;border-radius:10px;font:14px monospace;box-shadow:0 10px 40px #000\'; box.textContent=\'VLP: собираю 0 из \'+ids.length; document.body.appendChild(box); function norm(x){var d=String(x).replace(/\\D/g,\'\');if(d.length===11&&d[0]===\'8\')d=\'7\'+d.slice(1);if(d.length===11&&d[0]===\'7\')return \'+7 \'+d.slice(1,4)+\' \'+d.slice(4,7)+\'-\'+d.slice(7,9)+\'-\'+d.slice(9,11);return \'\';} function step(){   if(i>=ids.length){     var txt=out.join(\'\\n\\n\');     var ta=document.createElement(\'textarea\');ta.value=txt;document.body.appendChild(ta);ta.select();     try{document.execCommand(\'copy\');}catch(e){}     document.body.removeChild(ta);     box.textContent=\'VLP: готово! Собрано \'+out.length+\'. Список в буфере.\';     box.style.color=\'#0f0\';     setTimeout(function(){box.remove();},6000);     return;   }   fetch(\'/krasnoyarsk/firm/\'+ids[i],{headers:{\'Accept\':\'text/html\'}}).then(function(r){return r.text();}).then(function(h){     var name=\'\';     var nm=h.match(/<meta property=\"og:title\" content=\"([^\"]+)\"/);     if(nm)name=nm[1].split(\',\')[0].split(\'—\')[0].trim();     var phone=\'\';     var ph=h.match(/href=\"tel:(\\+?\\d{10,15})\"/);     if(ph)phone=norm(ph[1]);     var site=\'\';     var st=h.match(/link\\.2gis\\.ru[^\"]*?https?:\\/\\/([a-z0-9\\-.]+\\.(?:ru|com|рф))[^\"]*\"/i);     if(st&&!/2gis|yandex|sber|otello|mail\\.ru|vk\\.com/i.test(st[1]))site=st[1];     if(name)out.push(name+\'\\n\'+(phone||\'\')+(site?\'\\nсайт: \'+site:\'\'));   }).catch(function(){}).then(function(){     i++;     box.textContent=\'VLP: собираю \'+i+\' из \'+ids.length;     setTimeout(step,400);   }); } step(); })()';
+var BOOKLET_CODE = 'javascript:(function(){ var links=[].slice.call(document.querySelectorAll(\'a[href*=\"/firm/\"]\')); var ids=[];var seen={}; links.forEach(function(a){var m=(a.getAttribute(\'href\')||\'\').match(/\\/firm\\/(\\d+)/);if(m&&!seen[m[1]]){seen[m[1]]=1;ids.push(m[1]);}}); if(!ids.length){alert(\'Не нашёл карточки. Открой поиск 2ГИС с фильтром «без сайта».\');return;} var out=[];var i=0; var box=document.createElement(\'div\'); box.style.cssText=\'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:999999;background:#111;color:#0f0;padding:16px 24px;border-radius:10px;font:14px monospace;box-shadow:0 10px 40px #000\'; box.textContent=\'LUVA: собираю 0 из \'+ids.length; document.body.appendChild(box); function norm(x){var d=String(x).replace(/\\D/g,\'\');if(d.length===11&&d[0]===\'8\')d=\'7\'+d.slice(1);if(d.length===11&&d[0]===\'7\')return \'+7 \'+d.slice(1,4)+\' \'+d.slice(4,7)+\'-\'+d.slice(7,9)+\'-\'+d.slice(9,11);return \'\';} function step(){   if(i>=ids.length){     var txt=out.join(\'\\n\\n\');     var ta=document.createElement(\'textarea\');ta.value=txt;document.body.appendChild(ta);ta.select();     try{document.execCommand(\'copy\');}catch(e){}     document.body.removeChild(ta);     box.textContent=\'LUVA: готово! Собрано \'+out.length+\'. Список в буфере.\';     box.style.color=\'#0f0\';     setTimeout(function(){box.remove();},6000);     return;   }   fetch(\'/krasnoyarsk/firm/\'+ids[i],{headers:{\'Accept\':\'text/html\'}}).then(function(r){return r.text();}).then(function(h){     var name=\'\';     var nm=h.match(/<meta property=\"og:title\" content=\"([^\"]+)\"/);     if(nm)name=nm[1].split(\',\')[0].split(\'—\')[0].trim();     var phone=\'\';     var ph=h.match(/href=\"tel:(\\+?\\d{10,15})\"/);     if(ph)phone=norm(ph[1]);     var site=\'\';     var st=h.match(/link\\.2gis\\.ru[^\"]*?https?:\\/\\/([a-z0-9\\-.]+\\.(?:ru|com|рф))[^\"]*\"/i);     if(st&&!/2gis|yandex|sber|otello|mail\\.ru|vk\\.com/i.test(st[1]))site=st[1];     if(name)out.push(name+\'\\n\'+(phone||\'\')+(site?\'\\nсайт: \'+site:\'\'));   }).catch(function(){}).then(function(){     i++;     box.textContent=\'LUVA: собираю \'+i+\' из \'+ids.length;     setTimeout(step,400);   }); } step(); })()';
 
 document.getElementById('copyBook').addEventListener('click', function(){
   var ta = document.createElement('textarea');
@@ -1432,7 +1432,7 @@ document.getElementById('g2Go').addEventListener('click', function(){
   var link = el.value || g2LinkValue();
   this.href = link;
   setTimeout(function(){ document.getElementById('g2Modal').classList.remove('on'); }, 300);
-  toast('Открываю 2ГИС. Жми закладку «VLP Сбор».');
+  toast('Открываю 2ГИС. Жми закладку «LUVA Сбор».');
 });
 document.getElementById('g2Modal').addEventListener('click', function(e){
   if(e.target.id === 'g2Modal') e.currentTarget.classList.remove('on');
